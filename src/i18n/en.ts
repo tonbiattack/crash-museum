@@ -15,6 +15,22 @@ export const en: Record<UiKey, string> = {
   'museum.lead':
     'Pick an incident case, gather evidence, and identify the cause. Each case takes 5–20 minutes. Real incidents follow their official reports.',
   'museum.casesHeading': 'Cases',
+  'museum.challenge.title': 'Challenges',
+  'museum.challenge.lead':
+    'Cases generated from a seed. The same seed always produces the same incident, and sharing the URL reproduces the case.',
+  'museum.challenge.daily': 'Daily challenge',
+  'museum.challenge.daily.body':
+    "Today's case is generated from the seed {seed}. A new case appears when the date changes.",
+  'museum.challenge.daily.action': "Play today's case",
+  'museum.challenge.random': 'Random case',
+  'museum.challenge.random.body': 'Create a fresh seed and face a case you have never seen.',
+  'museum.challenge.random.action': 'Play a random case',
+  'museum.challenge.seed.heading': 'Play by seed',
+  'museum.challenge.seed.label': 'seed',
+  'museum.challenge.seed.placeholder': 'e.g. alpha-42',
+  'museum.challenge.seed.hint': 'Letters, digits, - and _ up to 32 characters.',
+  'museum.challenge.seed.invalid': 'Use 1–32 letters, digits, - or _ for the seed.',
+  'museum.challenge.seed.action': 'Play this seed',
   'museum.empty.title': 'Cases are being prepared',
   'museum.empty.body':
     'Case data is under construction. Once added, this page will show category, difficulty, and completion status before you start.',
@@ -114,6 +130,10 @@ export const en: Record<UiKey, string> = {
   'play.hint.none': 'No hints left.',
   'play.hint.used': 'Hints used',
   'play.reset': 'Restart this case',
+  'play.random.badge': 'Generated',
+  'play.share': 'Copy share URL',
+  'play.share.done': 'Share URL copied. The same seed reproduces this case.',
+  'play.share.failed': 'Could not copy the URL. Copy it from the address bar manually.',
   'play.reset.confirm': 'Restarting discards your current progress. Continue?',
   'play.reset.action': 'Restart',
   'play.cancel': 'Cancel',

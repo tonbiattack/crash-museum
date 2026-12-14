@@ -10,7 +10,7 @@ import ResultReview from '@/components/play/ResultReview.vue';
 import TerminalLog, { type LogEntry } from '@/components/play/TerminalLog.vue';
 import TopologyMap from '@/components/play/TopologyMap.vue';
 import TutorialDialog from '@/components/play/TutorialDialog.vue';
-import { getCase } from '@/cases';
+import { resolveCase } from '@/cases';
 import {
   activeFaults,
   actionAvailability,
@@ -30,8 +30,9 @@ import { useProgress } from '@/progress/useProgress';
 
 const props = defineProps<{ caseId: string }>();
 
-const definition = getCase(props.caseId);
+const definition = resolveCase(props.caseId);
 const state = ref<SimState | null>(definition ? createSimulation(definition) : null);
+const isRandom = definition?.id.startsWith('random-') ?? false;
 
 const logs = ref<LogEntry[]>([]);
 let logSequence = 0;
@@ -154,6 +155,17 @@ function reset(): void {
   resetConfirmOpen.value = false;
 }
 
+async function share(): Promise<void> {
+  const url = window.location.href;
+  try {
+    if (!navigator.clipboard) throw new Error('clipboard unavailable');
+    await navigator.clipboard.writeText(url);
+    log('system', t('play.share.done'));
+  } catch {
+    log('alert', t('play.share.failed'));
+  }
+}
+
 const items = computed<ActionItem[]>(() => {
   if (!definition || !state.value) return [];
   return definition.actions.map((action) => ({
@@ -252,6 +264,9 @@ onBeforeUnmount(() => {
           <span class="badge">{{ t(`category.${definition.category}` as 'category.database') }}</span>
           <span class="badge">{{ t(`difficulty.${definition.difficulty}` as 'difficulty.1') }}</span>
           <span class="badge">{{ t('museum.case.minutes', { minutes: definition.estimatedMinutes }) }}</span>
+          <span v-if="isRandom" class="badge badge--info" data-testid="random-badge">{{
+            t('play.random.badge')
+          }}</span>
           <span
             class="badge"
             :class="definition.sourceType === 'real' ? 'badge--info' : 'badge--warning'"
@@ -261,6 +276,15 @@ onBeforeUnmount(() => {
         </p>
       </div>
       <div class="cluster play__header-tools">
+        <button
+          v-if="isRandom"
+          type="button"
+          class="btn btn--ghost"
+          data-testid="play-share"
+          @click="share"
+        >
+          {{ t('play.share') }}
+        </button>
         <button
           type="button"
           class="btn btn--ghost"

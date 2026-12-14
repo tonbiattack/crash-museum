@@ -6,6 +6,7 @@ import { deployConfig5xxDefinition } from './deploy-config-5xx';
 import { metaBgpWithdrawalDefinition } from './meta-bgp-withdrawal';
 import { cloudflareWafRegexDefinition } from './cloudflare-waf-regex';
 import { gitlabDbDeletionDefinition } from './gitlab-db-deletion';
+import { generateRandomCase, seedFromCaseId } from './random';
 
 /**
  * The case registry. Every definition is validated when the module loads so a
@@ -25,4 +26,21 @@ export function listCases(): readonly CaseDefinition[] {
 
 export function getCase(id: string): CaseDefinition | undefined {
   return caseRegistry.find((definition) => definition.id === id);
+}
+
+/**
+ * Resolve a route id to a definition. Besides the hand-authored registry this
+ * understands `random-<seed>` ids, so generated cases need no extra routes and
+ * share links stay plain URLs.
+ */
+export function resolveCase(id: string): CaseDefinition | undefined {
+  const registered = getCase(id);
+  if (registered) return registered;
+  const seed = seedFromCaseId(id);
+  if (!seed) return undefined;
+  try {
+    return generateRandomCase(seed);
+  } catch {
+    return undefined;
+  }
 }
