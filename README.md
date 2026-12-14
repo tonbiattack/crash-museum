@@ -4,9 +4,20 @@
 観測・仮説・切り分け・緩和・復旧・再発防止を体験する、無料のブラウザ学習ゲームです。
 暗記型の四択ではなく、証拠を集めて意思決定する過程を扱います。1ケース5〜20分。
 
+- 公開URL: <https://tonbiattack.github.io/crash-museum/>
 - 仕様: [docs/SPEC.md](docs/SPEC.md)
 - ゲーム設計方針: [docs/GAME-DESIGN.md](docs/GAME-DESIGN.md)
-- 公開URL: `https://tonbiattack.github.io/crash-museum/`（Issue #10 で有効化）
+- ケースの追加方法: [docs/CASES.md](docs/CASES.md)
+
+## 収録ケース
+
+| ケース | カテゴリ | 題材 |
+| --- | --- | --- |
+| 接続プールの枯渇 | データベース | 架空 |
+| デプロイ直後の5xx急増 | デプロイ | 架空 |
+| 全サービスが消えた日 | ネットワーク | Meta（2021-10-04） |
+| WAF の正規表現が全CPUを食い尽くす | リソース | Cloudflare（2019-07-02） |
+| データベースを消してしまった日 | データ損失 | GitLab（2017-01-31） |
 
 ## 必要条件
 
@@ -37,27 +48,67 @@ npm run dev          # http://localhost:5173
 
 ```text
 src/
-  components/   画面部品（ヘッダー、言語切替など）
+  cases/        5ケースの宣言データと fixture、registry
+  engine/       シミュレーション、採点、スキーマ、fixture 実行
+  components/   共通部品と play/ の画面部品
   i18n/         UI 文言（ja / en）と翻訳ランタイム
   styles/       デザイントークンと基本スタイル
-  views/        ルーティング先の画面
+  views/        博物館・プレイ・About の画面
   router.ts     ルート定義（history モード）
-tests/          Vitest
-e2e/            Playwright
-docs/           仕様・設計・ケース出典
+tests/          Vitest（スキーマ、シミュレーション、採点、i18n、進捗、fixture）
+e2e/            Playwright（smoke、play、progress、locale）
+docs/           仕様・設計・ケース追加ガイド
 ```
 
-ケースデータとシミュレーションエンジンは Issue #2 以降で `src/game/` に追加します。
-UI・エンジン・ケースデータ・翻訳は分離し、ケースは宣言的データとして検証します。
+UI・エンジン・ケースデータ・翻訳は分離しています。ケースは宣言的データとして
+`parseCase` で検証し、同じデータからシミュレーションと採点を行います。
 
-## base path と公開
+## ケースの追加
+
+1. `src/cases/<case-id>.ts` に `CaseDefinitionInput` を書く（既存ケースをコピーするのが最短）。
+2. `src/cases/index.ts` の `caseRegistry` に `parseCase(...)` を追加する。
+3. `src/cases/fixtures.ts` に「意図した解き方・別解・典型的な失敗」の3本を追加する。
+4. `npx vitest run tests/engine.schema.test.ts tests/repo.fixtures.test.ts` を通す。
+
+診断候補の id は `faults` の id か `other` でなければならない、効果のクランプとドリフトの
+挙動など、実装上の注意は [docs/CASES.md](docs/CASES.md) にまとめています。
+
+## 品質保証
+
+CI（`.github/workflows/ci.yml`）が次を実行します。
+
+- `vue-tsc` による型チェックと ESLint
+- ケース定義のスキーマ検証（`tests/engine.schema.test.ts`）
+- 全ケース × 全 fixture の解決可能性・失敗経路・スコア検証（`tests/repo.fixtures.test.ts`）
+- シミュレーションの再現性（seed）、採点、進捗保存、日英キー整合のテスト
+- Playwright による開始 → 調査 → 診断 → 緩和 → 結果 → 再挑戦、
+  日英それぞれの全5ケース完走、モバイル幅、直リンク
+
+## 公開
+
+`main` への push で `.github/workflows/deploy.yml` が GitHub Pages へ配信します。
+Pages は「GitHub Actions」をソースにして有効化済みです。
 
 GitHub Pages では `VITE_BASE_PATH=/crash-museum/` を付けてビルドします。
 ローカルと CI は `/` です。ルーターは history モードで、ビルド時に `dist/index.html` を
 `dist/404.html` に複製して直リンク・再読み込みに対応します。
 
-`.github/workflows/ci.yml` が型チェック、lint、unit、build、E2E を実行します。
-`.github/workflows/deploy.yml` は現在手動実行のみで、Issue #10 で `main` push に接続します。
+## 制約
+
+- サーバー、ログイン、課金、LLM 呼び出しはありません。静的ファイルだけで動きます。
+- 実行時に外部通信しません。ログ・メトリクス・構成図はすべて教材用の合成データです。
+- 進捗と言語設定は `localStorage` にだけ保存します。アカウント間で同期しません。
+- 実在の障害は公式のポストモーテム / エンジニアリングブログの範囲で再構成し、
+  出典・発生日・確認日・脚色した範囲をケース内に明記します。
+- キーボード操作、フォーカス表示、色だけに依存しない表示、`prefers-reduced-motion`、
+  モバイル幅に対応します。
+
+## データと出典の方針
+
+- 実在の障害は公式のポストモーテムまたは公式エンジニアリングブログを確認して採用します。
+  発生日、出典 URL、確認日、教材用に脚色した範囲をケース内に明記します。
+- 確認できない場合は架空ケースとして公開します。企業名・数値・原因を創作しません。
+- 原文の転載は必要最小限にとどめ、ロゴや画像は使用しません。
 
 ## 依存関係と選定理由
 
@@ -73,20 +124,6 @@ GitHub Pages では `VITE_BASE_PATH=/crash-museum/` を付けてビルドしま�
 状態管理ライブラリ、CSS フレームワーク、チャートライブラリ、i18n ライブラリは
 MVP では導入していません。状態は Vue の reactivity と純粋 reducer で足り、
 グラフは SVG、翻訳は型付き辞書で十分な規模です。
-
-## ケースの追加
-
-ケースは `src/game/cases/` に TypeScript の宣言データとして置き、スキーマ検証と
-解決可能性テストを通します。具体的な手順と出典の記載方法は、ケース基盤の実装
-（Issue #2 / #5）に合わせてこの README と `docs/CASES.md` を更新します。
-
-## データと出典の方針
-
-- ログ・メトリクス・構成図はすべて教材用の合成データです。画面上でもその旨を示します。
-- 実在の障害は公式のポストモーテムまたは公式エンジニアリングブログを確認して採用します。
-  発生日、出典 URL、確認日、教材用に脚色した範囲をケース内に明記します。
-- 確認できない場合は架空ケースとして公開します。企業名・数値・原因を創作しません。
-- 原文の転載は必要最小限にとどめ、ロゴや画像は使用しません。
 
 ## ライセンス
 
