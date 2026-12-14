@@ -1,0 +1,27 @@
+:root {
+  color-scheme: light;
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --surface-muted: #eef0f3;
+  --ink: #191b1f;
+  --ink-muted: #565d69;
+  --line: #d5d9e0;
+  --line-strong: #9aa1ad;
+  --accent: #1c56c8;
+  --accent-ink: #ffffff;
+  --accent-soft: #e7eefb;
+  --danger: #a3231b;
+  --danger-soft: #fbeceb;
+  --warning: #8a4b00;
+  --warning-soft: #fdf1de;
+  --success: #0b6b3a;
+  --success-soft: #e6f4ec;
+  --focus: #1c56c8;
+  --radius: 4px;
+  --radius-sm: 2px;
+  --font-sans:
+    system-ui, -apple-system, 'Segoe UI', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP',
+    Meiryo, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  --shadow-none: none;
+}
