@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watchEffect } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch, watchEffect } from 'vue';
 
 import ActionConsole, { type ActionItem } from '@/components/play/ActionConsole.vue';
 import DiagnosisPanel from '@/components/play/DiagnosisPanel.vue';
@@ -26,6 +26,7 @@ import {
 } from '@/engine';
 import { formatNumber, t } from '@/i18n';
 import { localized } from '@/i18n/labels';
+import { useProgress } from '@/progress/useProgress';
 
 const props = defineProps<{ caseId: string }>();
 
@@ -35,6 +36,8 @@ const state = ref<SimState | null>(definition ? createSimulation(definition) : n
 const logs = ref<LogEntry[]>([]);
 let logSequence = 0;
 let tickHandle: number | undefined;
+let recorded = false;
+const { record } = useProgress();
 
 const selectedNode = ref<string | null>(null);
 const diagnosisCandidate = ref<string | null>(null);
@@ -145,6 +148,7 @@ function reset(): void {
   state.value = createSimulation(definition);
   logs.value = [];
   logSequence = 0;
+  recorded = false;
   selectedNode.value = null;
   diagnosisCandidate.value = null;
   resetConfirmOpen.value = false;
@@ -167,6 +171,12 @@ const review = computed(() => {
   if (!definition || !state.value) return null;
   if (state.value.phase !== 'resolved' && state.value.phase !== 'failed') return null;
   return buildReview(state.value, definition);
+});
+
+watch(review, (value) => {
+  if (!value || recorded || !definition) return;
+  recorded = true;
+  record(definition.id, value.score.total, value.score.passed);
 });
 
 const selectedNodeInfo = computed(() => {
