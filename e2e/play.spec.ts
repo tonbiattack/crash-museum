@@ -45,6 +45,11 @@ test('shows the tutorial, selects a node, spends a hint, and restarts the case',
   await page.goto('/cases/db-pool-exhaustion/play');
   await page.getByTestId('play-briefing-tutorial').click();
   await expect(page.getByTestId('tutorial')).toBeVisible();
+  await expect(page.getByRole('dialog')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('tutorial')).toHaveCount(0);
+
+  await page.getByTestId('play-briefing-tutorial').click();
   await page.getByTestId('tutorial-next').click();
   await page.getByTestId('tutorial-next').click();
   await page.getByTestId('tutorial-next').click();
@@ -63,6 +68,15 @@ test('shows the tutorial, selects a node, spends a hint, and restarts the case',
   await page.getByTestId('play-reset-confirm').click();
   await expect(page.getByTestId('play-briefing')).toBeVisible();
   await expect(page.getByTestId('play-clock')).toHaveCount(0);
+});
+
+test('shows the skip link on the first Tab and moves focus into the content', async ({ page }) => {
+  await page.goto('/');
+  await page.keyboard.press('Tab');
+  const skip = page.getByRole('link', { name: '本文へスキップ' });
+  await expect(skip).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#main')).toBeFocused();
 });
 
 test('shows a not-found message for an unknown case', async ({ page }) => {

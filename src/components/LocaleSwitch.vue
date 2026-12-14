@@ -6,6 +6,7 @@ import { currentLocale, t, toggleLocale } from '@/i18n';
   <button
     type="button"
     class="locale-switch"
+    data-testid="locale-switch"
     :aria-label="t('locale.switch')"
     :lang="currentLocale === 'ja' ? 'en' : 'ja'"
     @click="toggleLocale"
