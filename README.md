@@ -53,10 +53,13 @@ src/
   components/   共通部品と play/ の画面部品
   i18n/         UI 文言（ja / en）と翻訳ランタイム
   styles/       デザイントークンと基本スタイル
-  views/        博物館・プレイ・About の画面
+  views/        博物館・プレイ・About・エディタ・履歴の画面
+  editor/       JSON の取り込み・検証・エクスポート
+  progress/     進捗の保存と履歴エクスポート
+  lib/          小さなユーティリティ（ダウンロード等）
   router.ts     ルート定義（history モード）
-tests/          Vitest（スキーマ、シミュレーション、採点、i18n、進捗、fixture、seed生成）
-e2e/            Playwright（smoke、play、progress、locale、random）
+tests/          Vitest（スキーマ、シミュレーション、採点、i18n、進捗、fixture、seed生成、入出力）
+e2e/            Playwright（smoke、play、progress、locale、random、editor）
 docs/           仕様・設計・ケース追加ガイド
 ```
 
@@ -85,6 +88,14 @@ UI・エンジン・ケースデータ・翻訳は分離しています。ケー
 
 実装は `src/cases/random.ts`、解決は `resolveCase`（`src/cases/index.ts`）です。
 
+## ケースエディタと学習履歴
+
+- `/editor`: ケース定義を JSON として貼り付け・読み込み・検証し、その場で試遊できます。
+  外部コードは実行せず、100,000 バイトを超える入力やスキーマ違反はインラインで拒否します。
+  試遊用ケースは `sessionStorage` にだけ置き、学習履歴には記録しません。
+- `/history`: ケースごとの挑戦回数・最高点・最終点・クリア状況を一覧し、CSV / JSON で書き出せます。
+  エクスポートは localStorage の進捗だけを対象にし、個人情報を含みません。
+
 ## 品質保証
 
 CI（`.github/workflows/ci.yml`）が次を実行します。
@@ -93,8 +104,9 @@ CI（`.github/workflows/ci.yml`）が次を実行します。
 - ケース定義のスキーマ検証（`tests/engine.schema.test.ts`）
 - 全ケース × 全 fixture の解決可能性・失敗経路・スコア検証（`tests/repo.fixtures.test.ts`）
 - シミュレーションの再現性（seed）、採点、進捗保存、日英キー整合のテスト
+- seed 生成ケースの再現性・解決可能性（120 seed）、ケース JSON の取り込み拒否・往復変換、履歴 CSV/JSON
 - Playwright による開始 → 調査 → 診断 → 緩和 → 結果 → 再挑戦、
-  日英それぞれの全5ケース完走、モバイル幅、直リンク
+  日英それぞれの全5ケース完走、モバイル幅、直リンク、seed/デイリー、エディタ試遊、履歴エクスポート
 
 ## 公開
 
@@ -110,6 +122,7 @@ GitHub Pages では `VITE_BASE_PATH=/crash-museum/` を付けてビルドしま�
 - サーバー、ログイン、課金、LLM 呼び出しはありません。静的ファイルだけで動きます。
 - 実行時に外部通信しません。ログ・メトリクス・構成図はすべて教材用の合成データです。
 - 進捗と言語設定は `localStorage` にだけ保存します。アカウント間で同期しません。
+- エディタが扱うのは JSON のみで、任意コードの実行・外部送信は行いません。
 - 実在の障害は公式のポストモーテム / エンジニアリングブログの範囲で再構成し、
   出典・発生日・確認日・脚色した範囲をケース内に明記します。
 - キーボード操作、フォーカス表示、色だけに依存しない表示、`prefers-reduced-motion`、

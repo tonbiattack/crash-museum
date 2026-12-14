@@ -188,6 +188,8 @@ const review = computed(() => {
 watch(review, (value) => {
   if (!value || recorded || !definition) return;
   recorded = true;
+  // Editor previews are throwaway attempts; keep them out of learning history.
+  if (definition.id === 'editor-preview') return;
   record(definition.id, value.score.total, value.score.passed);
 });
 
