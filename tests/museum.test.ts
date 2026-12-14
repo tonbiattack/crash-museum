@@ -47,12 +47,12 @@ describe('museum case selection', () => {
   it('filters cases by category and difficulty', async () => {
     const wrapper = await renderMuseum();
     await wrapper.get('[data-testid="filter-category"]').setValue('deployment');
-    expect(wrapper.findAll('[data-testid="case-card"]')).toHaveLength(0);
+    expect(wrapper.findAll('[data-testid="case-card"]')).toHaveLength(1);
     await wrapper.get('[data-testid="filter-category"]').setValue('all');
     await wrapper.get('[data-testid="filter-difficulty"]').setValue('2');
-    expect(wrapper.findAll('[data-testid="case-card"]')).toHaveLength(1);
+    expect(wrapper.findAll('[data-testid="case-card"]')).toHaveLength(2);
     await wrapper.get('[data-testid="filter-difficulty"]').setValue('3');
-    expect(wrapper.findAll('[data-testid="case-card"]')).toHaveLength(0);
+    expect(wrapper.findAll('[data-testid="case-card"]')).toHaveLength(3);
     wrapper.unmount();
   });
 

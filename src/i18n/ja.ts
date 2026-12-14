@@ -11,7 +11,7 @@ export const ja = {
   'skip.toMain': '本文へスキップ',
   'museum.title': '博物館',
   'museum.lead':
-    '障害対応のケースを選び、証拠を集めて原因を特定します。1ケース5〜15分。実在の障害は公式報告に基づきます。',
+    '障害対応のケースを選び、証拠を集めて原因を特定します。1ケース5〜20分。実在の障害は公式報告に基づきます。',
   'museum.casesHeading': 'ケース一覧',
   'museum.empty.title': 'ケースは準備中です',
   'museum.empty.body':
@@ -161,6 +161,9 @@ export const ja = {
   'play.review.sources': '出典',
   'play.review.sources.none':
     'このケースは教材用の合成データです。実在の障害の公式報告は出典に含まれていません。',
+  'play.review.sources.incident': '発生日',
+  'play.review.sources.published': '公開日',
+  'play.review.sources.confirmed': '確認日',
   'play.review.source': '{publisher}（{title}）',
   'play.tutorial.title': 'チュートリアル',
   'play.tutorial.step': 'ステップ {current} / {total}',
@@ -170,6 +173,8 @@ export const ja = {
   'play.synthetic': '教材用の合成データです。',
   'play.source.real': '実在の障害',
   'play.source.fictional': '架空の障害',
+  'play.source.note.real': '実在の障害は公式報告に基づきます。',
+  'play.source.note.fictional': '教材用の合成データです。',
   'play.wait': '10秒 待機する',
   'play.wait.done': '10秒 待機しました。',
   'play.nodes.detail': 'ノードの状態',

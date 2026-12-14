@@ -252,8 +252,12 @@ onBeforeUnmount(() => {
           <span class="badge">{{ t(`category.${definition.category}` as 'category.database') }}</span>
           <span class="badge">{{ t(`difficulty.${definition.difficulty}` as 'difficulty.1') }}</span>
           <span class="badge">{{ t('museum.case.minutes', { minutes: definition.estimatedMinutes }) }}</span>
-          <span class="badge badge--warning">{{ t('play.source.fictional') }}</span>
-          <span class="muted">{{ t('play.synthetic') }}</span>
+          <span
+            class="badge"
+            :class="definition.sourceType === 'real' ? 'badge--info' : 'badge--warning'"
+            >{{ t(`play.source.${definition.sourceType}`) }}</span
+          >
+          <span class="muted">{{ t(`play.source.note.${definition.sourceType}`) }}</span>
         </p>
       </div>
       <div class="cluster play__header-tools">
