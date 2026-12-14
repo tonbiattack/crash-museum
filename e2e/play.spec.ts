@@ -29,8 +29,16 @@ test('plays the DB pool case from the museum to a resolved result', async ({ pag
   await page.getByTestId('play-wait').click();
 
   await expect(page.getByTestId('play-result')).toBeVisible();
-  await expect(page.getByTestId('play-result')).toContainText('対応が完了しました');
-  await expect(page.getByTestId('play-result-score')).toContainText('得点');
+  await expect(page.getByTestId('review-verdict')).toContainText('合格ラインを超えました');
+  await expect(page.getByTestId('review-line-diagnosis')).toContainText('30 / 30');
+  await expect(page.getByTestId('review-timeline')).toContainText(
+    '原因を「バッチの接続解放漏れ」と診断',
+  );
+  await expect(page.getByTestId('review-alternatives')).toContainText('ロールバック');
+
+  await page.getByTestId('play-again').click();
+  await expect(page.getByTestId('play-briefing')).toBeVisible();
+  await expect(page.getByTestId('play-clock')).toHaveCount(0);
 });
 
 test('shows the tutorial, selects a node, spends a hint, and restarts the case', async ({ page }) => {

@@ -186,6 +186,8 @@ export const explanationsSchema = z.object({
   recovery: localizedTextSchema,
   prevention: localizedTextSchema,
   mistakes: localizedTextSchema.optional(),
+  /** Alternative valid approaches shown in the review. */
+  alternatives: z.array(localizedTextSchema).default([]),
 });
 export type Explanations = z.infer<typeof explanationsSchema>;
 
