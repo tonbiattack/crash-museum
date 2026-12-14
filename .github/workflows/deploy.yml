@@ -1,8 +1,8 @@
 name: Deploy to GitHub Pages
 
-# Enabled as a manual run while the MVP is under construction (Issue #1).
-# Issue #10 turns on the push trigger after Pages is configured.
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:

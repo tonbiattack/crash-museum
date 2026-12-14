@@ -44,6 +44,43 @@ describe('case registry', () => {
       }
     }
   });
+
+  it('keeps exactly one root cause and offers at least two diagnosis candidates', () => {
+    for (const def of caseRegistry) {
+      expect(def.faults.filter((fault) => fault.rootCause), def.id).toHaveLength(1);
+      expect(def.diagnosis.candidates.length, def.id).toBeGreaterThanOrEqual(2);
+      expect(
+        def.diagnosis.candidates.some((candidate) => candidate.id === 'other'),
+        `${def.id}: needs an other option`,
+      ).toBe(true);
+      for (const candidate of def.diagnosis.candidates) {
+        expect(
+          candidate.id === 'other' || def.faults.some((fault) => fault.id === candidate.id),
+          `${def.id}: candidate ${candidate.id}`,
+        ).toBe(true);
+      }
+    }
+  });
+
+  it('states a duration between 5 and 20 minutes', () => {
+    for (const def of caseRegistry) {
+      expect(def.estimatedMinutes, def.id).toBeGreaterThanOrEqual(5);
+      expect(def.estimatedMinutes, def.id).toBeLessThanOrEqual(20);
+    }
+  });
+
+  it('cites a dated, localised official source for every real incident', () => {
+    for (const def of caseRegistry.filter((candidate) => candidate.sourceType === 'real')) {
+      expect(def.sources.length, def.id).toBeGreaterThan(0);
+      for (const source of def.sources) {
+        expect(source.url, def.id).toMatch(/^https:\/\//);
+        expect(source.label.ja.trim(), def.id).not.toBe('');
+        expect(source.label.en.trim(), def.id).not.toBe('');
+        expect(source.incidentAt, `${def.id}: incidentAt`).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+        expect(source.confirmedAt, `${def.id}: confirmedAt`).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      }
+    }
+  });
 });
 
 describe('db-pool-exhaustion', () => {
