@@ -234,3 +234,5 @@ export class CaseValidationError extends Error {
     this.errors = errors;
   }
 }
+
+export type CaseDefinitionInput = z.input<typeof caseSchema>;
