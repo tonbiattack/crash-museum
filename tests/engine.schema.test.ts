@@ -110,4 +110,30 @@ describe('case schema', () => {
     expect(result.ok).toBe(false);
     if (!result.ok) expect(result.errors.join('\n')).toContain('category');
   });
+
+  it('accepts dated sources for real incidents and rejects malformed dates', () => {
+    const input = copy();
+    input.sourceType = 'real';
+    input.sources = [
+      {
+        label: { ja: '公式ポストモーテム', en: 'Official postmortem' },
+        url: 'https://example.com/postmortem',
+        kind: 'postmortem',
+        incidentAt: '2021-10-04',
+        publishedAt: '2021-10-05',
+        confirmedAt: '2026-12-14',
+        note: { ja: '数値は教材用です。', en: 'Numbers are for teaching.' },
+      },
+    ];
+    const parsed = parseCase(input);
+    expect(parsed.sources[0]?.publishedAt).toBe('2021-10-05');
+
+    const broken = copy();
+    broken.sources = [
+      { label: { ja: '出典', en: 'Source' }, kind: 'article', incidentAt: '2021/10/04' },
+    ];
+    const result = validateCase(broken);
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.errors.join('\n')).toContain('incidentAt');
+  });
 });

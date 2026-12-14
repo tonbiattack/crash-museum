@@ -43,13 +43,13 @@ test('recovers from corrupted progress data without crashing', async ({ page }) 
 
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1, name: '博物館' })).toBeVisible();
-  await expect(page.getByTestId('case-card')).toHaveCount(1);
+  await expect(page.getByTestId('case-card')).toHaveCount(5);
   await expect(page.getByTestId('case-progress-db-pool-exhaustion')).toHaveText('未挑戦');
 });
 
 test('filters the case list by search text and category', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByTestId('case-count')).toHaveText('1 件');
+  await expect(page.getByTestId('case-count')).toHaveText('5 件');
 
   await page.getByTestId('case-search').fill('プール');
   await expect(page.getByTestId('case-card')).toHaveCount(1);

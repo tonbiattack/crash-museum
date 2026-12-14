@@ -35,10 +35,20 @@ export type Difficulty = z.infer<typeof difficultySchema>;
 export const sourceTypeSchema = z.enum(['fictional', 'real']);
 export type SourceType = z.infer<typeof sourceTypeSchema>;
 
+const isoDateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'dates must be YYYY-MM-DD');
+
 export const sourceSchema = z.object({
   label: localizedTextSchema,
   url: z.string().url().optional(),
   kind: z.enum(['postmortem', 'status', 'article']),
+  /** Publication date of the source document. */
+  publishedAt: isoDateSchema.optional(),
+  /** Date the real incident happened. */
+  incidentAt: isoDateSchema.optional(),
+  /** Date the source and the facts drawn from it were last verified. */
+  confirmedAt: isoDateSchema.optional(),
+  /** What was kept as fact and what was changed for teaching. */
+  note: localizedTextSchema.optional(),
 });
 export type Source = z.infer<typeof sourceSchema>;
 

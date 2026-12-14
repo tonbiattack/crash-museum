@@ -13,7 +13,7 @@ export const en: Record<UiKey, string> = {
   'skip.toMain': 'Skip to content',
   'museum.title': 'Museum',
   'museum.lead':
-    'Pick an incident case, gather evidence, and identify the cause. Each case takes 5–15 minutes. Real incidents follow their official reports.',
+    'Pick an incident case, gather evidence, and identify the cause. Each case takes 5–20 minutes. Real incidents follow their official reports.',
   'museum.casesHeading': 'Cases',
   'museum.empty.title': 'Cases are being prepared',
   'museum.empty.body':
@@ -165,6 +165,9 @@ export const en: Record<UiKey, string> = {
   'play.review.sources': 'Sources',
   'play.review.sources.none':
     'This case uses synthetic training data. No official incident report is cited.',
+  'play.review.sources.incident': 'Incident',
+  'play.review.sources.published': 'Published',
+  'play.review.sources.confirmed': 'Verified',
   'play.review.source': '{publisher} ({title})',
   'play.tutorial.title': 'Tutorial',
   'play.tutorial.step': 'Step {current} / {total}',
@@ -174,6 +177,8 @@ export const en: Record<UiKey, string> = {
   'play.synthetic': 'Synthetic teaching data.',
   'play.source.real': 'Real incident',
   'play.source.fictional': 'Fictional incident',
+  'play.source.note.real': 'Real incidents follow their official reports.',
+  'play.source.note.fictional': 'Synthetic teaching data.',
   'play.wait': 'Wait 10 seconds',
   'play.wait.done': 'Waited 10 seconds.',
   'play.nodes.detail': 'Node status',

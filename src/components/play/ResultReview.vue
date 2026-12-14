@@ -173,6 +173,16 @@ function objectiveNames(): string {
             </a>
             <template v-else>{{ localized(source.label) }}</template>
             <span class="badge">{{ source.kind }}</span>
+            <p v-if="source.incidentAt || source.publishedAt || source.confirmedAt" class="small muted source-meta">
+              <template v-if="source.incidentAt">{{ t('play.review.sources.incident') }}: {{ source.incidentAt }}</template>
+              <template v-if="source.publishedAt">
+                · {{ t('play.review.sources.published') }}: {{ source.publishedAt }}
+              </template>
+              <template v-if="source.confirmedAt">
+                · {{ t('play.review.sources.confirmed') }}: {{ source.confirmedAt }}
+              </template>
+            </p>
+            <p v-if="source.note" class="small muted">{{ localized(source.note) }}</p>
           </li>
         </ul>
       </section>
