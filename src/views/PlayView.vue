@@ -6,6 +6,7 @@ import DiagnosisPanel from '@/components/play/DiagnosisPanel.vue';
 import EvidencePanel from '@/components/play/EvidencePanel.vue';
 import HealthBar from '@/components/play/HealthBar.vue';
 import MetricsPanel from '@/components/play/MetricsPanel.vue';
+import ResultReview from '@/components/play/ResultReview.vue';
 import TerminalLog, { type LogEntry } from '@/components/play/TerminalLog.vue';
 import TopologyMap from '@/components/play/TopologyMap.vue';
 import TutorialDialog from '@/components/play/TutorialDialog.vue';
@@ -15,13 +16,13 @@ import {
   actionAvailability,
   advanceTime,
   applyAction,
+  buildReview,
   createSimulation,
   diagnose,
   requestHint,
   startInvestigation,
   type SimEvent,
   type SimState,
-  scoreCase,
 } from '@/engine';
 import { formatNumber, t } from '@/i18n';
 import { localized } from '@/i18n/labels';
@@ -162,10 +163,10 @@ const faultyNodes = computed(() => {
   return [...new Set(activeFaults(state.value, definition).map((fault) => fault.targetNode))];
 });
 
-const score = computed(() => {
+const review = computed(() => {
   if (!definition || !state.value) return null;
   if (state.value.phase !== 'resolved' && state.value.phase !== 'failed') return null;
-  return scoreCase(state.value, definition);
+  return buildReview(state.value, definition);
 });
 
 const selectedNodeInfo = computed(() => {
@@ -294,21 +295,12 @@ onBeforeUnmount(() => {
       </div>
     </section>
 
-    <section v-if="score" class="panel result" :class="`result--${state.phase}`" data-testid="play-result">
-      <div class="panel__body stack stack--tight">
-        <h2>{{ state.phase === 'resolved' ? t('play.complete.title') : t('play.failed.title') }}</h2>
-        <p class="result__score mono" data-testid="play-result-score">
-          {{ t('play.complete.score', { score: formatNumber(score.total) }) }}
-        </p>
-        <p class="small">{{ t('play.complete.pending') }}</p>
-        <div class="cluster">
-          <button type="button" class="btn btn--primary" data-testid="play-again" @click="reset">
-            {{ t('play.complete.again') }}
-          </button>
-          <RouterLink class="btn" :to="{ name: 'museum' }">{{ t('play.complete.more') }}</RouterLink>
-        </div>
-      </div>
-    </section>
+    <ResultReview
+      v-if="review"
+      :definition="definition"
+      :review="review"
+      @retry="reset"
+    />
 
     <template v-if="state.phase !== 'briefing'">
       <div class="play__statusbar">

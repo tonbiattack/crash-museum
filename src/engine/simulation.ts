@@ -35,6 +35,8 @@ export interface SimState {
   completedObjectives: string[];
   hintsUsed: string[];
   suspectedCause: string | null;
+  /** Virtual time of the latest diagnosis, for the review timeline. */
+  diagnosedAtSeconds: number | null;
   costs: { actions: number; hints: number };
   /** Seconds the recovery condition has held so far. */
   recoveryHold: number;
@@ -139,6 +141,7 @@ export function createSimulation(def: CaseDefinition): SimState {
     completedObjectives: [],
     hintsUsed: [],
     suspectedCause: null,
+    diagnosedAtSeconds: null,
     costs: { actions: 0, hints: 0 },
     recoveryHold: 0,
     failureReason: null,
@@ -360,6 +363,7 @@ export function diagnose(
   }
   const next = cloneState(state);
   next.suspectedCause = candidateId;
+  next.diagnosedAtSeconds = next.virtualTime;
   next.costs.actions += 1;
   const events: SimEvent[] = [{ type: 'diagnosis', candidateId }];
   completeObjective(next, def, 'diagnose', events);

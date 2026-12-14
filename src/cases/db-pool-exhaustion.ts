@@ -265,6 +265,30 @@ export const dbPoolExhaustionDefinition: CaseDefinitionInput = {
       },
     },
     {
+      id: 'rollback-batch',
+      label: {
+        ja: 'バッチを直前のリリースに戻す',
+        en: 'Roll the batch back to the previous release',
+      },
+      description: {
+        ja: '解放漏れの入ったリリースを取り消し、以前のバージョンに戻します。',
+        en: 'Revert the release that introduced the leak and return to the previous version.',
+      },
+      kind: 'mitigate',
+      costSeconds: 45,
+      requiresEvidence: ['ev-batch-config'],
+      stopsFaults: ['connection-leak'],
+      effects: [
+        { target: 'health', delta: 25 },
+        { target: 'db-connections', delta: -10 },
+        { target: 'latency', delta: -100 },
+      ],
+      outcome: {
+        ja: 'バッチをロールバックし、接続が解放されました。修正は別途必要です。',
+        en: 'Rolled the batch back and connections were released. A fix is still needed.',
+      },
+    },
+    {
       id: 'restart-api',
       label: { ja: 'API サーバを再起動する', en: 'Restart the API server' },
       description: {
@@ -365,5 +389,19 @@ export const dbPoolExhaustionDefinition: CaseDefinitionInput = {
       ja: 'API の再起動だけで済ませると、リトライの集中で負荷が上がります。',
       en: 'Restarting the API alone concentrates retries and raises the load.',
     },
+    alternatives: [
+      {
+        ja: '漏れているバッチを停止して止血し、その後に解放処理を修正する。',
+        en: 'Stop the leaking batch to contain the incident, then fix the cleanup code.',
+      },
+      {
+        ja: '直前のリリースへロールバックして止血し、修正版を別途デプロイする。',
+        en: 'Roll back to the previous release to contain the incident, then deploy a fixed version.',
+      },
+      {
+        ja: 'プール上限を一時的に上げて時間を稼ぎ、その間に恒久対応を進める。',
+        en: 'Raise the pool limit temporarily to buy time while working on the permanent fix.',
+      },
+    ],
   },
 };

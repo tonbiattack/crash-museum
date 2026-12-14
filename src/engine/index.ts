@@ -52,3 +52,5 @@ export { createRng, randomInt } from './rng';
 export type { Rng } from './rng';
 export { runFixture } from './fixtures';
 export type { CaseFixture, FixtureResult } from './fixtures';
+export { buildReview } from './review';
+export type { CaseReview, ReviewEventKind, ReviewTimelineEntry } from './review';
