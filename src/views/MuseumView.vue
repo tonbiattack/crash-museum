@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
+import { useRouter } from 'vue-router';
 
 import { listCases } from '@/cases';
+import { dailySeed, isValidSeed, newSeed } from '@/cases/random';
 import type { CaseDefinition, Category, SourceType } from '@/engine';
 import { t } from '@/i18n';
 import { localized } from '@/i18n/labels';
@@ -9,12 +11,16 @@ import { useProgress } from '@/progress/useProgress';
 
 const cases = listCases();
 const { progress, reset } = useProgress();
+const router = useRouter();
 
 const query = ref('');
 const category = ref<'all' | Category>('all');
 const difficulty = ref<'all' | '1' | '2' | '3'>('all');
 const source = ref<'all' | SourceType>('all');
 const resetConfirmOpen = ref(false);
+const seedInput = ref('');
+const seedError = ref(false);
+const today = dailySeed();
 
 const categories = computed(() => [...new Set(cases.map((definition) => definition.category))]);
 const difficultyLevels = ['1', '2', '3'] as const;
@@ -49,6 +55,24 @@ function confirmReset(): void {
   reset();
   resetConfirmOpen.value = false;
 }
+
+function openCase(caseId: string): void {
+  void router.push({ name: 'play', params: { caseId } });
+}
+
+function startRandom(): void {
+  openCase(`random-${newSeed()}`);
+}
+
+function startSeed(): void {
+  const seed = seedInput.value.trim();
+  if (!isValidSeed(seed)) {
+    seedError.value = true;
+    return;
+  }
+  seedError.value = false;
+  openCase(`random-${seed}`);
+}
 </script>
 
 <template>
@@ -79,6 +103,63 @@ function confirmReset(): void {
           <button type="button" class="btn" @click="resetConfirmOpen = false">
             {{ t('museum.progress.cancel') }}
           </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="challenge panel" aria-labelledby="challenge-heading" data-testid="challenge">
+      <div class="panel__body stack stack--tight">
+        <h2 id="challenge-heading">{{ t('museum.challenge.title') }}</h2>
+        <p class="small muted">{{ t('museum.challenge.lead') }}</p>
+        <div class="challenge__grid">
+          <div class="stack stack--tight">
+            <h3>{{ t('museum.challenge.daily') }}</h3>
+            <p class="small muted">{{ t('museum.challenge.daily.body', { seed: today }) }}</p>
+            <p>
+              <RouterLink
+                class="btn btn--primary"
+                data-testid="daily-start"
+                :to="{ name: 'play', params: { caseId: `random-${today}` } }"
+              >
+                {{ t('museum.challenge.daily.action') }}
+              </RouterLink>
+            </p>
+          </div>
+          <div class="stack stack--tight">
+            <h3>{{ t('museum.challenge.random') }}</h3>
+            <p class="small muted">{{ t('museum.challenge.random.body') }}</p>
+            <p>
+              <button type="button" class="btn" data-testid="random-start" @click="startRandom">
+                {{ t('museum.challenge.random.action') }}
+              </button>
+            </p>
+          </div>
+          <form class="stack stack--tight" data-testid="seed-form" @submit.prevent="startSeed">
+            <h3>{{ t('museum.challenge.seed.heading') }}</h3>
+            <label class="field">
+              <span class="field__label">{{ t('museum.challenge.seed.label') }}</span>
+              <input
+                v-model="seedInput"
+                class="input"
+                type="text"
+                maxlength="32"
+                autocomplete="off"
+                spellcheck="false"
+                :placeholder="t('museum.challenge.seed.placeholder')"
+                data-testid="seed-input"
+                :aria-invalid="seedError"
+                aria-describedby="seed-error"
+              />
+            </label>
+            <p class="small" :class="seedError ? 'seed-error' : 'muted'" id="seed-error" aria-live="polite">
+              {{ seedError ? t('museum.challenge.seed.invalid') : t('museum.challenge.seed.hint') }}
+            </p>
+            <p>
+              <button type="submit" class="btn" data-testid="seed-start">
+                {{ t('museum.challenge.seed.action') }}
+              </button>
+            </p>
+          </form>
         </div>
       </div>
     </section>
@@ -180,6 +261,29 @@ function confirmReset(): void {
 <style scoped>
 .museum-cases {
   margin-top: 1.75rem;
+}
+
+.challenge {
+  margin-top: 1.5rem;
+}
+
+.challenge h2 {
+  margin-bottom: 0;
+}
+
+.challenge__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 1rem 1.5rem;
+}
+
+.challenge__grid h3 {
+  margin-bottom: 0.15rem;
+  font-size: 0.98rem;
+}
+
+.seed-error {
+  color: var(--danger);
 }
 
 .museum-cases > h2 {

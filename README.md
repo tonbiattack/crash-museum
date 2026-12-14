@@ -55,8 +55,8 @@ src/
   styles/       デザイントークンと基本スタイル
   views/        博物館・プレイ・About の画面
   router.ts     ルート定義（history モード）
-tests/          Vitest（スキーマ、シミュレーション、採点、i18n、進捗、fixture）
-e2e/            Playwright（smoke、play、progress、locale）
+tests/          Vitest（スキーマ、シミュレーション、採点、i18n、進捗、fixture、seed生成）
+e2e/            Playwright（smoke、play、progress、locale、random）
 docs/           仕様・設計・ケース追加ガイド
 ```
 
@@ -72,6 +72,18 @@ UI・エンジン・ケースデータ・翻訳は分離しています。ケー
 
 診断候補の id は `faults` の id か `other` でなければならない、効果のクランプとドリフトの
 挙動など、実装上の注意は [docs/CASES.md](docs/CASES.md) にまとめています。
+
+## チャレンジ（seed から生成するケース）
+
+固定5ケースに加えて、seed から決定的に生成するケースがあります。
+
+- 博物館の「チャレンジ」から、デイリー（今日の日付が seed）、ランダム、seed 指定で開始できます。
+- 同じ seed は常に同じケース（名前・数値・コスト・難易度を含む）になります。
+- `random-<seed>` という id をそのまま URL に使うため、共有 URL を開けば同じケースを再現できます。
+- 生成テンプレートは接続プール枯渇の1種類で、意図した解き方（証拠3件 → 診断 → プール上限 → バッチ停止）が
+  常に成立することを 120 seed のプロパティテストで検証しています。
+
+実装は `src/cases/random.ts`、解決は `resolveCase`（`src/cases/index.ts`）です。
 
 ## 品質保証
 

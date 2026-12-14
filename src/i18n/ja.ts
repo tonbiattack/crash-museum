@@ -13,6 +13,22 @@ export const ja = {
   'museum.lead':
     '障害対応のケースを選び、証拠を集めて原因を特定します。1ケース5〜20分。実在の障害は公式報告に基づきます。',
   'museum.casesHeading': 'ケース一覧',
+  'museum.challenge.title': 'チャレンジ',
+  'museum.challenge.lead':
+    'seedから自動生成されるケースです。同じseedなら何度でも同じ障害になり、URLを共有すると同じケースを再現できます。',
+  'museum.challenge.daily': 'デイリーチャレンジ',
+  'museum.challenge.daily.body':
+    '今日（{seed}）のseedで生成したケースです。日付が変わると新しいケースになります。',
+  'museum.challenge.daily.action': '今日のケースに挑戦',
+  'museum.challenge.random': 'ランダムケース',
+  'museum.challenge.random.body': 'その場で新しいseedを作り、見知らぬケースに挑戦します。',
+  'museum.challenge.random.action': 'ランダムに挑戦',
+  'museum.challenge.seed.heading': 'seedで挑戦',
+  'museum.challenge.seed.label': 'seed',
+  'museum.challenge.seed.placeholder': '例: alpha-42',
+  'museum.challenge.seed.hint': '英数字と - _ を組み合わせて32文字以内。',
+  'museum.challenge.seed.invalid': 'seedは英数字と - _ のみ、1〜32文字で指定してください。',
+  'museum.challenge.seed.action': 'このseedで挑戦',
   'museum.empty.title': 'ケースは準備中です',
   'museum.empty.body':
     'ケースデータは現在整備中です。追加されると、この画面からカテゴリ・難易度・クリア状況を確認して開始できます。',
@@ -111,6 +127,10 @@ export const ja = {
   'play.hint.none': 'これ以上ヒントはありません。',
   'play.hint.used': '使用済みヒント',
   'play.reset': 'このケースをやり直す',
+  'play.random.badge': '自動生成',
+  'play.share': '共有URLをコピー',
+  'play.share.done': '共有URLをコピーしました。同じseedのケースを再現できます。',
+  'play.share.failed': 'URLをコピーできませんでした。アドレスバーのURLを手動でコピーしてください。',
   'play.reset.confirm': 'やり直すと現在の進行は失われます。よろしいですか？',
   'play.reset.action': 'やり直す',
   'play.cancel': 'キャンセル',
