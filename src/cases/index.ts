@@ -7,6 +7,7 @@ import { metaBgpWithdrawalDefinition } from './meta-bgp-withdrawal';
 import { cloudflareWafRegexDefinition } from './cloudflare-waf-regex';
 import { gitlabDbDeletionDefinition } from './gitlab-db-deletion';
 import { generateRandomCase, seedFromCaseId } from './random';
+import { EDITOR_PREVIEW_ID, loadEditorCase } from '@/editor/caseIO';
 
 /**
  * The case registry. Every definition is validated when the module loads so a
@@ -36,6 +37,7 @@ export function getCase(id: string): CaseDefinition | undefined {
 export function resolveCase(id: string): CaseDefinition | undefined {
   const registered = getCase(id);
   if (registered) return registered;
+  if (id === EDITOR_PREVIEW_ID) return loadEditorCase();
   const seed = seedFromCaseId(id);
   if (!seed) return undefined;
   try {

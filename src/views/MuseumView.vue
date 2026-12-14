@@ -82,14 +82,22 @@ function startSeed(): void {
         <h1>{{ t('museum.title') }}</h1>
         <p>{{ t('museum.lead') }}</p>
       </div>
-      <button
-        type="button"
-        class="btn btn--ghost"
-        data-testid="progress-reset"
-        @click="resetConfirmOpen = true"
-      >
-        {{ t('museum.progress.reset') }}
-      </button>
+      <div class="cluster">
+        <RouterLink class="btn btn--ghost" data-testid="museum-history" :to="{ name: 'history' }">
+          {{ t('museum.history') }}
+        </RouterLink>
+        <RouterLink class="btn btn--ghost" data-testid="museum-editor" :to="{ name: 'editor' }">
+          {{ t('museum.editor') }}
+        </RouterLink>
+        <button
+          type="button"
+          class="btn btn--ghost"
+          data-testid="progress-reset"
+          @click="resetConfirmOpen = true"
+        >
+          {{ t('museum.progress.reset') }}
+        </button>
+      </div>
     </header>
 
     <section v-if="resetConfirmOpen" class="panel confirm" role="alertdialog" aria-labelledby="progress-reset-title">

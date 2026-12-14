@@ -15,6 +15,16 @@ export const routes = [
     component: () => import('./views/AboutView.vue'),
   },
   {
+    path: '/editor',
+    name: 'editor',
+    component: () => import('./views/EditorView.vue'),
+  },
+  {
+    path: '/history',
+    name: 'history',
+    component: () => import('./views/HistoryView.vue'),
+  },
+  {
     path: '/cases/:caseId/play',
     name: 'play',
     component: () => import('./views/PlayView.vue'),
@@ -37,6 +47,13 @@ export const router = createRouter({
 
 router.afterEach((to) => {
   if (to.name === 'play') return;
-  const titleKey = to.name === 'about' ? 'about.title' : 'museum.title';
+  const titleKey =
+    to.name === 'about'
+      ? 'about.title'
+      : to.name === 'editor'
+        ? 'editor.title'
+        : to.name === 'history'
+          ? 'history.title'
+          : 'museum.title';
   document.title = `${t(titleKey)} · ${t('app.name')}`;
 });
